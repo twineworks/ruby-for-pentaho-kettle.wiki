@@ -1,1 +1,0 @@
-Welcome to the Ruby-Scripting-for-Kettle wiki!!
