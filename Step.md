@@ -8,14 +8,14 @@ The script is expected to evaluate to one of the following:
 | Result | Effect                                   |
 | ------ | ---------------------------------------- |
 | nil    | No output row is produced.               |
-| hash   | A single output row is produced. The hash represents fields to be placed in the output row, and should contain keys for all fields specified in the steps `Output Fields` configuration. |
+| hash   | A single output row is produced. The hash represents fields to be placed in the output row, and should contain keys for all fields specified in the step's `Output Fields` configuration. |
 | array  | The array represents a sequence of rows to produce. Hash elements generate output rows. Nil elements are skipped. |
 
 The `Output Fields` tab defines which fields from a row hash are passed into the row stream. 
 
 ## Example: adding and modifying fields 
 
-The following script converts the existing field `text` to upper case, and adds some new fields to the row stream. Please note how the output fields configuration matches the keys of the hash. 
+The following script converts the existing field `text` to upper case, and adds some new fields to the row stream. Please note how the output fields configuration matches the keys of the resulting hash. 
 
 ![add/modify files](images/screenshot_add_modifiy_fields.png)
 
@@ -70,6 +70,8 @@ If a ruby step is placed at the beginning of a transformation path, in other wor
 
 The step can generate rows by evaluating to an array or writing to the output stream manually.
 
+
+
 # Writing to the kettle log
 
 The step makes the kettle step object avaiable as `$step`. You can use the following methods to interact with the kettle log:
@@ -103,6 +105,4 @@ The `Global Variables` tab allows defining additional global variables placed in
 
 ## Example: using global variables
 
-The following example creates some global ruby variables populated with kettle variable values. Please note that the variable definitions include a leading `$` sign in the variable name.
-
-![generate rows](images/screenshot_kettle_variables.png)
+The following example creates global ruby variables populated with kettle variable values. Please note that the variable definitions include a leading `$` in the variable name.![generate rows](images/screenshot_kettle_variables.png)
