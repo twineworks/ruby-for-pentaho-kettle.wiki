@@ -1,4 +1,3 @@
-# Step examples
 The following examples demonstrate basic functionality scripting techniques to use with the ruby scripting step.
 
 ## Adding and modifying fields
@@ -61,3 +60,56 @@ $step.log_basic "I'm looking at a #{$row['animal']} here. Who let that in?"
 # evaluate to the row to pass it on
 $row
 ```
+## Reading from the input stream
+
+This script aggregates the total goals scored during a game of four quarters. Input rows come in consequtive groups of four, one per quarter. This script aggregates the results of the four quarters into a single game record.
+
+```ruby
+# place the current row and the next 3 rows into an array
+game = [$row] + $input.read(3)
+
+total_goals = game.reduce(0) {|sum, row| sum + row["goals"]}
+
+# evaluate to the game id and total goals
+{
+  "game_id" => $row["game_id"],
+  "total_goals" => total_goals
+}
+```
+
+## Writing to the output stream
+
+This script parses an XML file using the ruby standard library, and writes each record it finds into the output stream.
+
+```ruby
+require 'rexml/document'
+include REXML
+
+# The demo file is in <plugin-dir>/step/sample_files/system_monitor.xml
+xml_file = File.join($step.plugin_dir, "step", "sample_files", "system_monitor.xml")
+
+# put the xml file into the parser
+doc = Document.new(File.new(xml_file))
+
+# find the nodes and convert them to appropriate types
+system_name = XPath.first(doc, "/data/system").text
+times 		= XPath.match(doc, "/data/metric[@name = 'time']/value").map{|n| Time.at n.text.to_i}
+active_cpu 	= XPath.match(doc, "/data/metric[@name = 'active_cpu']/value").map{|n| n.text.to_i}
+cpu_util 	= XPath.match(doc, "/data/metric[@name = 'cpu_util']/value").map{|n| n.text.to_f}
+
+# generate the output rows 
+
+(0...swap_util.size).each do |i|
+	$output << {
+		"system_name" 	=> system_name,
+		"times" 		=> times[i],
+		"active_cpu"	=> active_cpu[i],
+		"cpu_util"		=> cpu_util[i]
+	}
+end
+
+# evaluate to nil, all rows have been written 
+nil
+
+```
+
